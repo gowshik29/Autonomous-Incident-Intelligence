@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: "opspilot-backend"
+    static_configs:
+      - targets: ["backend:8000"]
+
+  - job_name: "simulated-microservices"
+    static_configs:
+      - targets:
+          - "sim-api-gateway:8080"
+          - "sim-auth-service:8080"
+          - "sim-payment-service:8080"
+          - "sim-inventory-service:8080"
+          - "sim-notification-service:8080"

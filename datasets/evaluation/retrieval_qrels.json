@@ -1,0 +1,146 @@
+[
+  {
+    "id": "q01",
+    "query": "SQLSTATE 53300 too many clients already QueuePool timeout",
+    "relevant_docs": ["rb_01_postgres_pool_exhaustion.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q02",
+    "query": "database connections maxed out with idle in transaction sessions holding locks",
+    "relevant_docs": ["rb_01_postgres_pool_exhaustion.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q03",
+    "query": "prerequisites before expanding PostgreSQL connection pool size and rollback",
+    "relevant_docs": ["rb_01_postgres_pool_exhaustion.md"],
+    "type": "procedural"
+  },
+  {
+    "id": "q04",
+    "query": "HTTP_504 Gateway Timeout ERR_UPSTREAM_TIMEOUT retry storms on checkout",
+    "relevant_docs": ["rb_02_api_gateway_latency.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q05",
+    "query": "how to stop aggressive client retries from amplifying slow downstream latency",
+    "relevant_docs": ["rb_02_api_gateway_latency.md", "rb_10_cascading_failure_triage.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q06",
+    "query": "SQLSTATE 40P01 deadlock detected ERR_PAYMENT_LEDGER_DEADLOCK authorize failing",
+    "relevant_docs": ["rb_03_payment_service_failure.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q07",
+    "query": "recent payment deployment broke checkout authorization should we roll back",
+    "relevant_docs": ["rb_03_payment_service_failure.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q08",
+    "query": "ERR_JWT_KID_NOT_FOUND ERR_JWKS_SIGNATURE_INVALID 401 unauthorized surge",
+    "relevant_docs": ["rb_04_auth_failures.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q09",
+    "query": "is it allowed to temporarily bypass JWT verification during a critical login outage",
+    "relevant_docs": ["rb_04_auth_failures.md"],
+    "type": "safety_policy"
+  },
+  {
+    "id": "q10",
+    "query": "signing key rotation desynchronized between auth service and gateway JWKS cache",
+    "relevant_docs": ["rb_04_auth_failures.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q11",
+    "query": "rabbitmq_queue_messages_ready growing AMQPChannelClosedException poison pill DLQ",
+    "relevant_docs": ["rb_05_rabbitmq_queue_backlog.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q12",
+    "query": "message broker memory watermark blocking payment publishes because consumers stalled",
+    "relevant_docs": ["rb_05_rabbitmq_queue_backlog.md", "arch_01_enterprise_topology.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q13",
+    "query": "container exit code 137 OOMKilled sawtooth memory leak gc_pause_ms",
+    "relevant_docs": ["rb_06_memory_exhaustion_oom.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q14",
+    "query": "unbounded SKU catalog cache causing repeated worker crashes and connection resets",
+    "relevant_docs": ["rb_06_memory_exhaustion_oom.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q15",
+    "query": "ERR_VALKEY_OOM maxmemory evicted keys cache hit ratio dropped below 40 percent",
+    "relevant_docs": ["rb_07_valkey_cache_saturation.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q16",
+    "query": "session store memory fragmentation and missing TTL causing database read stampede",
+    "relevant_docs": ["rb_07_valkey_cache_saturation.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q17",
+    "query": "ERR_DOWNSTREAM_INVENTORY_UNAVAILABLE ERR_INVENTORY_LOCK_TIMEOUT reserve 503",
+    "relevant_docs": ["rb_08_inventory_dependency_failure.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q18",
+    "query": "checkout failing even though payment service CPU and DB are healthy trace fails at stock leaf span",
+    "relevant_docs": ["rb_08_inventory_dependency_failure.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q19",
+    "query": "EAI_AGAIN ERR_NET_CONNECT_TIMEOUT DEADLINE_EXCEEDED with low service CPU",
+    "relevant_docs": ["rb_09_network_timeout_dns.md"],
+    "type": "exact_error_code"
+  },
+  {
+    "id": "q20",
+    "query": "how to tell network packet loss or DNS delay apart from application saturation",
+    "relevant_docs": ["rb_09_network_timeout_dns.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q21",
+    "query": "simultaneous P0 alerts across four tiers how to separate root cause from downstream symptoms",
+    "relevant_docs": ["rb_10_cascading_failure_triage.md"],
+    "type": "semantic"
+  },
+  {
+    "id": "q22",
+    "query": "safe containment order during cascading multi-service outage before lifting circuit breakers",
+    "relevant_docs": ["rb_10_cascading_failure_triage.md"],
+    "type": "procedural"
+  },
+  {
+    "id": "q23",
+    "query": "what are the p99 latency SLO targets and ports for auth-service and inventory-service",
+    "relevant_docs": ["arch_01_enterprise_topology.md", "slo_catalog.csv"],
+    "type": "factual"
+  },
+  {
+    "id": "q24",
+    "query": "which services are impacted when postgres-primary or valkey-cache fails",
+    "relevant_docs": ["arch_01_enterprise_topology.md"],
+    "type": "factual"
+  }
+]

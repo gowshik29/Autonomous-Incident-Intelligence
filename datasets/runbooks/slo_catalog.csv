@@ -1,0 +1,9 @@
+service,tier,slo_p99_ms,slo_error_rate_pct,critical_dependency,primary_runbook
+api-gateway,edge,150,0.5,auth-service,rb_02_api_gateway_latency.md
+auth-service,core,80,0.2,valkey-cache,rb_04_auth_failures.md
+payment-service,core,250,0.5,postgres-primary,rb_03_payment_service_failure.md
+inventory-service,core,120,0.5,postgres-primary,rb_08_inventory_dependency_failure.md
+notification-service,async,500,1.0,rabbitmq-broker,rb_05_rabbitmq_queue_backlog.md
+postgres-primary,datastore,50,0.1,none,rb_01_postgres_pool_exhaustion.md
+valkey-cache,datastore,10,0.1,none,rb_07_valkey_cache_saturation.md
+rabbitmq-broker,messaging,25,0.2,none,rb_05_rabbitmq_queue_backlog.md

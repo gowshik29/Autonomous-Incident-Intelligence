@@ -1,0 +1,281 @@
+name: opspilot-ai
+
+services:
+  # ---------------------------------------------------------------------------
+  # Persistence, Vector Store, Cache & Message Broker
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-opspilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-opspilot}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-opspilot} -d ${POSTGRES_DB:-opspilot}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - opspilot-control
+
+  valkey:
+    image: valkey/valkey:8.1-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - opspilot-control
+      - opspilot-sim
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    restart: unless-stopped
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6333/readyz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - opspilot-control
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-opspilot}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - opspilot-sim
+
+  # ---------------------------------------------------------------------------
+  # OpsPilot AI Control Plane (FastAPI + LangGraph + Hybrid RAG + MCP)
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-opspilot}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-opspilot}
+      VALKEY_URL: redis://valkey:6379/0
+      QDRANT_URL: http://qdrant:6333
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      APPROVAL_HMAC_SECRET: ${APPROVAL_HMAC_SECRET:?Set APPROVAL_HMAC_SECRET in .env}
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:5173,http://localhost:3000}
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-localhost,127.0.0.1,backend}
+    ports:
+      - "8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    networks:
+      - opspilot-control
+      - opspilot-sim
+
+  # ---------------------------------------------------------------------------
+  # Isolated Simulated Enterprise Microservices (5 Services)
+  # ---------------------------------------------------------------------------
+  sim-api-gateway:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/simulator.Dockerfile
+    restart: unless-stopped
+    environment:
+      SIM_SERVICE_NAME: api-gateway
+    ports:
+      - "8080:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - opspilot-sim
+
+  sim-auth-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/simulator.Dockerfile
+    restart: unless-stopped
+    environment:
+      SIM_SERVICE_NAME: auth-service
+    ports:
+      - "8081:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - opspilot-sim
+
+  sim-payment-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/simulator.Dockerfile
+    restart: unless-stopped
+    environment:
+      SIM_SERVICE_NAME: payment-service
+    ports:
+      - "8082:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - opspilot-sim
+
+  sim-inventory-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/simulator.Dockerfile
+    restart: unless-stopped
+    environment:
+      SIM_SERVICE_NAME: inventory-service
+    ports:
+      - "8083:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - opspilot-sim
+
+  sim-notification-service:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/simulator.Dockerfile
+    restart: unless-stopped
+    environment:
+      SIM_SERVICE_NAME: notification-service
+    ports:
+      - "8084:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    networks:
+      - opspilot-sim
+
+  # ---------------------------------------------------------------------------
+  # Open-Source Observability Stack (Prometheus Apache-2.0 + Grafana OSS AGPLv3)
+  # ---------------------------------------------------------------------------
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    restart: unless-stopped
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+    ports:
+      - "9090:9090"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - opspilot-control
+      - opspilot-sim
+
+  grafana:
+    image: grafana/grafana-oss:11.5.2
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infrastructure/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on:
+      - prometheus
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - opspilot-control
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 64M
+    networks:
+      - opspilot-control
+
+volumes:
+  postgres_data:
+  qdrant_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  opspilot-control:
+    driver: bridge
+  opspilot-sim:
+    driver: bridge

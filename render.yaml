@@ -1,0 +1,39 @@
+# OpsPilot AI — Render Free Web Service Blueprint (Public Demo Mode Only)
+#
+# Financial & Free-Tier Compliance (Verified Nov 2026 — see FREE_TIER_AUDIT.md):
+# - Render Free Web Service: $0/month, no credit card required, 750 instance-hrs/mo,
+#   512 MB RAM, 5 GB egress/mo, spins down after 15 min idle.
+# - Database: External Neon Free PostgreSQL (1 GB, no 30-day expiry, no card).
+#   Render Free PostgreSQL is EXPLICITLY EXCLUDED because Render deletes free DBs after 30 days.
+# - Mode: DEMO_MODE=true (deterministic replay API; never claims local LLM runs on free tier).
+
+services:
+  - type: web
+    name: opspilot-ai-demo-api
+    runtime: docker
+    dockerfilePath: ./infrastructure/docker/backend.Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "true"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: RATE_LIMIT_REQUESTS_PER_MINUTE
+        value: "60"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: APPROVAL_HMAC_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # Set in Render dashboard to Neon Free PostgreSQL asyncpg URI
+      - key: CORS_ORIGINS
+        sync: false # Set to your Cloudflare Pages URL (e.g., https://opspilot-ai.pages.dev)
+      - key: TRUSTED_HOSTS
+        value: "*"

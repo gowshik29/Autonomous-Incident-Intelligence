@@ -1,0 +1,53 @@
+{
+  "uid": "opspilot-ai-overview",
+  "title": "OpsPilot AI — Agentic SRE & Simulated Infrastructure Overview",
+  "tags": ["opspilot", "sre", "ai-agents", "prometheus"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Simulated Microservice Error Rate (%)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sim_service_error_rate_pct", "legendFormat": "{{service}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Simulated Microservice p99 Latency (ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "expr": "sim_service_latency_p99_ms", "legendFormat": "{{service}}" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "MCP Tool Invocations (rate/5m)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "sum by (tool_name, status) (rate(opspilot_mcp_tool_calls_total[5m]))",
+          "legendFormat": "{{tool_name}} ({{status}})"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Local LLM Inference & Hybrid RAG Latency (p95 s)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, model) (rate(opspilot_llm_inference_duration_seconds_bucket[5m])))",
+          "legendFormat": "LLM {{model}}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, mode) (rate(opspilot_retrieval_duration_seconds_bucket[5m])))",
+          "legendFormat": "RAG {{mode}}"
+        }
+      ]
+    }
+  ]
+}

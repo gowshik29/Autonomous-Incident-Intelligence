@@ -1,0 +1,16 @@
+# Multi-stage static frontend container (Node 22 builder -> non-root Nginx runtime)
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend ./
+RUN npm run build
+
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+EXPOSE 8080
+
+CMD ["nginx", "-g", "daemon off;"]

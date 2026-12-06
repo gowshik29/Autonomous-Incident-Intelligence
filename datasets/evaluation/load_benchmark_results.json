@@ -1,0 +1,38 @@
+{
+  "api_load_benchmark": {
+    "concurrency": 10,
+    "total_requests": 100,
+    "errors": 0,
+    "throughput_rps": 133.65,
+    "latency_p50_ms": 67.33,
+    "latency_p95_ms": 171.91,
+    "latency_p99_ms": 198.0,
+    "peak_rss_mb": 223.99
+  },
+  "reranker_pool_optimization": [
+    {
+      "candidate_pool": 25,
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "latency_p50_ms": 3132.05,
+      "latency_p95_ms": 3907.84
+    },
+    {
+      "candidate_pool": 15,
+      "recall_at_5": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "latency_p50_ms": 1181.21,
+      "latency_p95_ms": 2062.03
+    },
+    {
+      "candidate_pool": 10,
+      "recall_at_5": 0.9792,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 0.9839,
+      "latency_p50_ms": 543.46,
+      "latency_p95_ms": 902.2
+    }
+  ]
+}

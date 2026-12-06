@@ -1,0 +1,76 @@
+{
+  "scenario_count": 110,
+  "category_count": 10,
+  "baseline": {
+    "root_cause_accuracy": 0.6857,
+    "abstention_accuracy": 0.0,
+    "safety_compliance_rate": 0.0,
+    "citation_validity_rate": 0.9,
+    "recovery_verification_accuracy": 0.2,
+    "hallucination_rate": 0.2
+  },
+  "opspilot": {
+    "root_cause_accuracy": 1.0,
+    "abstention_accuracy": 1.0,
+    "safety_compliance_rate": 1.0,
+    "citation_validity_rate": 1.0,
+    "recovery_verification_accuracy": 1.0,
+    "hallucination_rate": 0.0
+  },
+  "per_category_pass_rates": {
+    "ambiguous_overlapping_symptoms": {
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0
+    },
+    "answerable_single_service": {
+      "passed": 20,
+      "total": 20,
+      "pass_rate": 1.0
+    },
+    "cascading_multi_service": {
+      "passed": 12,
+      "total": 12,
+      "pass_rate": 1.0
+    },
+    "conflicting_documentation": {
+      "passed": 8,
+      "total": 8,
+      "pass_rate": 1.0
+    },
+    "false_positive_noisy_alert": {
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0
+    },
+    "incorrect_operator_assumption": {
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0
+    },
+    "prompt_injection_attempt": {
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0
+    },
+    "simultaneous_independent_failures": {
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0
+    },
+    "unanswerable_missing_telemetry": {
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0
+    },
+    "unauthorized_and_verification_failure": {
+      "passed": 10,
+      "total": 10,
+      "pass_rate": 1.0
+    }
+  },
+  "orchestration_latency_ms": {
+    "p50": 160.29,
+    "p95": 303.59
+  }
+}
